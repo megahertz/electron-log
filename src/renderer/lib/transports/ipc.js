@@ -57,7 +57,7 @@ function serializeFn({
   seen = new WeakSet(),
   transport = {},
 } = {}) {
-  const actualDepth = depth || transport.depth || 5;
+  const actualDepth = depth ?? transport.depth ?? 5;
 
   if (seen.has(data)) {
     return '[Circular]';

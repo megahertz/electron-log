@@ -61,5 +61,26 @@ describe(ipcTransportFactory.name, () => {
       expect(serializeFn({ data }))
         .toEqual({ map: new Map([['[WeakMap]', '[WeakSet]']]) });
     });
+
+    it('should cut objects nested deeper than transport.depth', () => {
+      const data = { l1: { l2: { l3: {} } } };
+      expect(serializeFn({ data, transport: { depth: 2 } })).toEqual({
+        l1: { l2: '[object]' },
+      });
+    });
+
+    it('should use depth 5 by default', () => {
+      const data = { l1: { l2: { l3: { l4: { l5: { l6: {} } } } } } };
+      expect(serializeFn({ data })).toEqual({
+        l1: { l2: { l3: { l4: { l5: '[object]' } } } },
+      });
+    });
+
+    it('should cut cyclic arrays by depth', () => {
+      const data = [];
+      data.push(data);
+      expect(serializeFn({ data, transport: { depth: 2 } }))
+        .toEqual([['[Array]']]);
+    });
   });
 });
