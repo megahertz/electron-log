@@ -59,9 +59,7 @@ jobs:
             npm install -D nw@${{ matrix.nw_version }}
           fi
           npm install
-          # Workaround for broken electron@42 installer on modern Node.
-          # Remove this call when upgrading to electron 43+ and the
-          # upstream installer works again.
+          # npm 12 doesn't run electron's postinstall, see the script
           .github/scripts/install-electron.sh
 
       - run: |

@@ -1,26 +1,27 @@
 #!/usr/bin/env bash
 #
-# Workaround: electron@42 ships without a postinstall script and lazily
-# downloads its binary on the first require('electron'). Its install.js
-# uses @electron/get (ESM, loaded via require(esm)) and extract-zip. On
-# recent Node (observed on Node 26) the extract-zip stage silently exits
-# 0 without writing node_modules/electron/path.txt, so subsequent
-# require('electron') calls fail with ENOENT.
+# Installs the electron binary when npm didn't do it: npm 12 blocks
+# dependency install scripts, and electron@42+ has no postinstall at all.
 #
-# This script downloads the binary with @electron/get (which works on its
-# own) and extracts it with the system `unzip`, then writes path.txt the
-# way install.js would have.
+# Electron's own install.js is tried first. In older versions it uses
+# extract-zip, which silently exits 0 on recent Node (observed on Node 26)
+# without writing node_modules/electron/path.txt. In that case the binary
+# is downloaded with @electron/get, extracted with the system `unzip`, and
+# path.txt is written the way install.js would have.
 #
-# TODO: try removing this script and the workflow call to it when
-# upgrading to electron 43 or newer -- upstream may have fixed the
-# install.js bug by then.
+# TODO: remove the unzip fallback when CI no longer tests electron
+# versions affected by the extract-zip bug (observed on electron 13 and 42).
 
 set -euo pipefail
 
 ELECTRON_DIR="node_modules/electron"
 
-# electron <42 has a working postinstall that writes path.txt itself, so
-# we only run when path.txt is missing.
+# Already installed by electron's postinstall
+if [ -f "$ELECTRON_DIR/path.txt" ]; then
+  exit 0
+fi
+
+node "$ELECTRON_DIR/install.js" || true
 if [ -f "$ELECTRON_DIR/path.txt" ]; then
   exit 0
 fi
@@ -30,8 +31,6 @@ NC='\033[0m'
 ELECTRON_VERSION=$(node -p "require('./$ELECTRON_DIR/package.json').version")
 printf "${RED}=====================================================================${NC}\n"
 printf "${RED}WARNING: applying broken-electron-installer workaround for electron@${ELECTRON_VERSION}.${NC}\n"
-printf "${RED}Try removing .github/scripts/install-electron.sh and its workflow call${NC}\n"
-printf "${RED}when upgrading to electron 43 or newer.${NC}\n"
 printf "${RED}=====================================================================${NC}\n"
 
 ZIPPATH=$(cd "$ELECTRON_DIR" && node -e "(async () => {
