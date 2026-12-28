@@ -1,5 +1,12 @@
 # Changelog
 
+## 5.5.0
+
+- [#487](https://github.com/megahertz/electron-log/issues/487) Fix
+  `log.transports.ipc.depth`, which had been ignored since 5.3.0. Deeply nested
+  objects logged from a renderer process are now truncated again. To keep more
+  levels, increase the limit, for example `log.transports.ipc.depth = 9`.
+
 ## 5.4.2
 
 - [#472](https://github.com/megahertz/electron-log/pull/472) Add the gray color
