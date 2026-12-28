@@ -5,8 +5,8 @@
   "main": "dist/main.js",
   "type": "commonjs",
   "scripts": {
-    "build": "../../node_modules/.bin/vite build",
-    "start": "npm run build && ../../node_modules/.bin/electron ."
+    "build": "vite build",
+    "start": "npm run build && electron ."
   },
   "devDependencies": {
     "electron": "*"

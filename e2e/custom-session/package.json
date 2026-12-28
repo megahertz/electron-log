@@ -4,7 +4,7 @@
   "private": true,
   "main": "main.js",
   "scripts": {
-    "start": "../../node_modules/.bin/electron ."
+    "start": "electron ."
   },
   "devDependencies": {
     "electron": "*"
